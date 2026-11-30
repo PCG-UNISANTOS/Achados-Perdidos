@@ -1,0 +1,200 @@
+.formulario-cadastro
+  display: grid
+  grid-template-columns: 1fr 400px
+  gap: 15px
+  margin-inline: 40px
+  margin-bottom: 30px
+  +media-query(1200px)
+    grid-template-columns: 1fr
+
+  +media-query(700px)
+    margin-inline: 15px
+
+  .box-principal
+    display: flex
+    flex-direction: column
+    gap: 15px
+    .linha-um
+      display: grid
+      grid-template-columns: 1fr 0.3fr
+      gap: 15px
+      +media-query(1200px)
+        grid-template-columns: 1fr
+      .nome-input
+        @extend %transition
+        background: #fff
+        border-radius: 10px
+        padding-block: 15px
+        padding-inline: 15px
+        border: 1px solid $border-color
+        font-size: 0.875em
+        color: $text-color
+        line-height: 22px
+
+        &::placeholder
+          color: $text-color-secondary
+
+        &:hover, &:active, &:focus
+          border: 1px solid $brand-color
+          outline: none
+
+      .data-input
+        @extend %transition
+        background: #fff
+        border-radius: 10px
+        padding-block: 15px
+        padding-inline: 15px
+        border: 1px solid $border-color
+        font-size: 0.875em
+        color: $text-color
+        line-height: 22px
+        &::placeholder
+          color: $text-color-secondary
+
+        &:hover, &:active, &:focus
+          border: 1px solid $brand-color
+          outline: none
+
+    .linha-dois
+      display: grid
+      grid-template-columns: repeat(3, 1fr)
+      gap: 15px
+      +media-query(1600px)
+        grid-template-columns: 1fr
+
+      .local-select
+        @extend %transition
+        background: #fff
+        border-radius: 10px
+        padding-block: 15px
+        padding-inline: 15px
+        border: 1px solid $border-color
+        font-size: 0.875em
+        color: $text-color
+        line-height: 22px
+
+        &::placeholder
+
+          color: $text-color-secondary
+          line-height: 10px
+
+        &:hover, &:active, &:focus
+          border: 1px solid $brand-color
+          outline: none
+
+      .categoria-select
+        @extend %transition
+        background: #fff
+        border-radius: 10px
+        padding-block: 15px
+        padding-inline: 15px
+        border: 1px solid $border-color
+        font-size: 0.875em
+        color: $text-color
+        line-height: 22px
+
+        &::placeholder
+          color: $text-color-secondary
+
+        &:hover, &:active, &:focus
+          border: 1px solid $brand-color
+          outline: none
+
+      .status-select
+        @extend %transition
+        background: #fff
+        border-radius: 10px
+        padding-block: 15px
+        padding-inline: 15px
+        border: 1px solid $border-color
+        font-size: 0.875em
+        color: $text-color
+        line-height: 22px
+
+        &::placeholder
+          color: $text-color-secondary
+
+        &:hover, &:active, &:focus
+          border: 1px solid $brand-color
+          outline: none
+
+    .linha-tres
+      display: grid
+      grid-template-columns: 1fr
+
+      .informacoes-input
+        @extend %transition
+        background: #fff
+        border-radius: 10px
+        padding-block: 15px
+        padding-inline: 15px
+        border: 1px solid $border-color
+        font-size: 0.875em
+        color: $text-color
+        line-height: 22px
+
+        &::placeholder
+          color: $text-color-secondary
+
+        &:hover, &:active, &:focus
+          border: 1px solid $brand-color
+          outline: none
+
+    .linha-quatro
+      display: grid
+      grid-template-columns: 1fr
+      background: #fff
+      border-radius: 10px
+      padding: 25px
+      border: 1px solid $border-color
+      align-items: center
+      justify-items: center
+      height: 100%
+      +media-query(500px)
+        padding: 10px
+      .upload-input
+        display: flex
+        width: 100%
+        justify-content: center
+        align-items: center
+
+  .box-lateral
+    display: flex
+    flex-direction: column
+    gap: 15px
+
+    .descricao-input
+      @extend %transition
+      background: #fff
+      border-radius: 10px
+      padding-block: 15px
+      padding-inline: 15px
+      border: 1px solid $border-color
+      font-size: 0.875em
+      color: $text-color
+      line-height: 22px
+      min-height: 200px
+      height: 100%
+
+      &::placeholder
+        color: $text-color-secondary
+
+      &:hover, &:active, &:focus
+        border: 1px solid $brand-color
+        outline: none
+
+    .button-send
+      @extend %transition
+      background: $brand-color
+      color: $text-color-light
+      border-radius: 10px
+      padding-block: 15px
+      padding-inline: 15px
+      font-size: 0.875em
+      line-height: 22px
+      border: none
+      cursor: pointer
+      text-align: center
+
+      &:hover, &:active, &:focus
+        background: $accent-color-green
