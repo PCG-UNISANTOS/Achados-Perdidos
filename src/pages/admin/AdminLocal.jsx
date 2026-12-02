@@ -17,6 +17,7 @@ export default function AdminLocal() {
 
   const [loading, setLoading] = useState(false);
   const [nomeLocal, setNomeLocal] = useState("");
+  const [nomeLocalCadastro, setNomeLocalCadastro] = useState("");
   const [localSelecionado, setLocalSelecionado] = useState(null);
   const [situacao, setSituacao] = useState("Ativo");
 
@@ -126,12 +127,12 @@ export default function AdminLocal() {
           type="text"
           placeholder="Nome do Local"
           className="input-nome"
-          value={nomeLocal}
-          onChange={(e) => setNomeLocal(e.target.value)}
+          value={nomeLocalCadastro}
+          onChange={(e) => setNomeLocalCadastro(e.target.value)}
         />
         <button
           className="button-send"
-          onClick={() => actionCreateLocal(nomeLocal)}
+          onClick={() => actionCreateLocal(nomeLocalCadastro)}
         >
           <span>Criar local</span>
           <LuCirclePlus />
