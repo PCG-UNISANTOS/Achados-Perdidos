@@ -7,13 +7,17 @@ export async function getStatus() {
 }
 
 export async function createStatus(status) {
-  const response = await api.post("/status", status);
+  const response = await api.post("/status", {
+    statusSet: status,
+  });
 
   return response.status;
 }
 
-export async function updateStatus(id, status, situacao) {
-  const response = await api.put(`/status/${id}`, { status, situacao });
+export async function updateStatus(id, status) {
+  const response = await api.put(`/status/${id}`, {
+    statusSet: status,
+  });
 
   return response.status;
 }

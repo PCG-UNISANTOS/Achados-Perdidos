@@ -7,13 +7,17 @@ export async function getLocais() {
 }
 
 export async function createLocal(local) {
-  const response = await api.post("/locais", local);
+  const response = await api.post("/locais", {
+    nome: local,
+  });
 
   return response.status;
 }
 
-export async function updateLocal(id, local, situacao) {
-  const response = await api.put(`/locais/${id}`, { local, situacao });
+export async function updateLocal(id, local) {
+  const response = await api.put(`/locais/${id}`, {
+    nome: local,
+  });
 
   return response.status;
 }

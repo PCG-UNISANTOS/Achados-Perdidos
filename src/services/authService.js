@@ -17,7 +17,7 @@ export async function registerUser(data) {
     // remove mascara
     cpf: data.cpf.replace(/\D/g, ""),
     telefone: data.telefone.replace(/\D/g, ""),
-    acessoId: 0,
+    acessoId: 2,
   });
 
   return response.data;

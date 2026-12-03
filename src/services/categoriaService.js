@@ -1,19 +1,23 @@
 import api from "../api/api";
 
-export async function getCategoria() {
-  const response = await api.get("/categoria");
+export async function getCategorias() {
+  const response = await api.get("/categorias");
 
   return response.data;
 }
 
 export async function createCategoria(categoria) {
-  const response = await api.post("/categoria", categoria);
+  const response = await api.post("/categorias", {
+    nome: categoria,
+  });
 
   return response.status;
 }
 
-export async function updateCategoria(id, categoria, situacao) {
-  const response = await api.put(`/categoria/${id}`, { categoria, situacao });
+export async function updateCategoria(id, categoria) {
+  const response = await api.put(`/categorias/${id}`, {
+    nome: categoria,
+  });
 
   return response.status;
 }
