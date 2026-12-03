@@ -4,53 +4,49 @@ import { LuCirclePlus, LuCircleCheck } from "react-icons/lu";
 import { FaRegEdit } from "react-icons/fa";
 import { Link } from "react-router-dom";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Loading from "../../components/Loading";
 import Modal from "../../components/Modal";
 
 import {
   createCategoria,
   updateCategoria,
+  getCategorias,
 } from "../../services/categoriaService";
 
 export default function AdminCategoria() {
-  const optionsCategoria = [
-    {
-      value: "Eletrônicos (Celular, Notebook, Carregador)",
-      label: "Eletrônicos",
-      situacao: "Ativo",
-    },
-    {
-      value: "Documentos (RG, CNH, Carteirinha)",
-      label: "Documentos",
-      situacao: "Ativo",
-    },
-    {
-      value: "Vestuário (Casaco, Boné, Mochila)",
-      label: "Vestuário",
-      situacao: "Ativo",
-    },
-    { value: "Chaves e Chaveiros", label: "Chaves", situacao: "Ativo" },
-    { value: "Outros", label: "Outros", situacao: "Ativo" },
-  ];
-
+  const [categorias, setCategorias] = useState([]);
   const [loading, setLoading] = useState(false);
   const [abrirModalCadastro, setAbrirModalCadastro] = useState(false);
   const [abrirModalEdicao, setAbrirModalEdicao] = useState(false);
   const [nomeCategoria, setNomeCategoria] = useState("");
   const [nomeCategoriaCadastro, setNomeCategoriaCadastro] = useState("");
   const [categoriaSelecionado, setCategoriaSelecionado] = useState(null);
-  const [situacao, setSituacao] = useState("Ativo");
+
+  useEffect(() => {
+    carregarCategorias();
+  }, []);
+
+  async function carregarCategorias() {
+    try {
+      setLoading(true);
+      const data = await getCategorias();
+      setCategorias(data);
+    } catch (error) {
+      console.error("Erro ao buscar categorias", error);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   async function actionCreateCategoria(nomeCategoria) {
     try {
       setLoading(true);
-      const responseCreateCategoria = await createCategoria({
-        status: nomeCategoria,
-      });
-      if (responseCreateCategoria == 200) {
-        setLoading(false);
+      const responseCreateCategoria = await createCategoria(nomeCategoria);
+      if (responseCreateCategoria == 201) {
+        setNomeCategoriaCadastro("");
         setAbrirModalCadastro(false);
+        await carregarCategorias();
         alert("Categoria criada com sucesso");
       }
     } catch (error) {
@@ -61,17 +57,14 @@ export default function AdminCategoria() {
     }
   }
 
-  async function actionUpdateCategoria(id, nomeCategoria, situacao) {
+  async function actionUpdateCategoria(id, nomeCategoria) {
     try {
       setLoading(true);
-      const responseUpdateCategoria = await updateCategoria(
-        id,
-        nomeCategoria,
-        situacao,
-      );
+      const responseUpdateCategoria = await updateCategoria(id, nomeCategoria);
       if (responseUpdateCategoria == 200) {
-        setLoading(false);
         setAbrirModalEdicao(false);
+        setNomeCategoria("");
+        await carregarCategorias();
         alert("Categoria atualizada com sucesso");
       }
     } catch (error) {
@@ -84,8 +77,7 @@ export default function AdminCategoria() {
 
   function abrirModalEdicaoComDados(item) {
     setCategoriaSelecionado(item);
-    setNomeCategoria(item.label);
-    setSituacao(item.situacao);
+    setNomeCategoria(item.nome);
     setAbrirModalEdicao(true);
   }
 
@@ -103,7 +95,6 @@ export default function AdminCategoria() {
             <div className="admin-container-section-conteudo__content-titulo">
               <div className="admin-container-section-conteudo__content-titulo-opcoes">
                 <span>Nome da Categoria</span>
-                <span>Situação</span>
                 <span>Ações</span>
               </div>
               <div className="box-redirect">
@@ -117,15 +108,18 @@ export default function AdminCategoria() {
               </div>
             </div>
             <ul className="admin-container-section-conteudo__content-listagem">
-              {optionsCategoria.map((item) => (
-                <li className="admin-container-section-conteudo__content-listagem-item">
+              {categorias.map((item) => (
+                <li
+                  className="admin-container-section-conteudo__content-listagem-item"
+                  key={item.id}
+                >
                   <div className="box-texto">
-                    <h3>{item.label}</h3>
+                    <h3>{item.nome}</h3>
                   </div>
 
-                  <div className={`box-status ${item.situacao.toLowerCase()}`}>
+                  {/* <div className={`box-status ${item.situacao.toLowerCase()}`}>
                     <span>{item.situacao}</span>
-                  </div>
+                  </div> */}
 
                   <div className="box-acoes">
                     <Link
@@ -174,23 +168,19 @@ export default function AdminCategoria() {
           onChange={(e) => setNomeCategoria(e.target.value)}
         />
 
-        <select
+        {/* <select
           className="select-situacao"
           value={situacao}
           onChange={(e) => setSituacao(e.target.value)}
         >
           <option value="Ativo">Ativo</option>
           <option value="Inativo">Inativo</option>
-        </select>
+        </select> */}
 
         <button
           className="button-send"
           onClick={() =>
-            actionUpdateCategoria(
-              categoriaSelecionado.id,
-              nomeCategoria,
-              situacao,
-            )
+            actionUpdateCategoria(categoriaSelecionado.id, nomeCategoria)
           }
         >
           <span>Atualizar categoria</span>

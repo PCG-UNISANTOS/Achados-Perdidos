@@ -3,38 +3,51 @@ import SideBar from "../../components/SideBar";
 import { LuCirclePlus, LuCircleCheck } from "react-icons/lu";
 import { FaRegEdit } from "react-icons/fa";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Loading from "../../components/Loading";
 import Modal from "../../components/Modal";
 
 import { Link } from "react-router-dom";
 
-import { createStatus, updateStatus } from "../../services/statusService";
+import {
+  createStatus,
+  updateStatus,
+  getStatus,
+} from "../../services/statusService";
 
 export default function AdminStatus() {
-  const optionsStatus = [
-    { value: "DISPONIVEL", label: "Disponível", situacao: "Ativo" },
-    { value: "DEVOLUÇÃO", label: "Em devolução", situacao: "Ativo" },
-    { value: "EM ANÁLISE", label: "Em análise", situacao: "Ativo" },
-    { value: "REIVINDICADO", label: "Reivindicado", situacao: "Ativo" },
-    { value: "INDISPONÍVEL", label: "Indisponível", situacao: "Ativo" },
-  ];
-
+  const [status, setStatus] = useState([]);
   const [loading, setLoading] = useState(false);
   const [abrirModalCadastro, setAbrirModalCadastro] = useState(false);
   const [abrirModalEdicao, setAbrirModalEdicao] = useState(false);
   const [nomeStatus, setNomeStatus] = useState("");
   const [nomeStatusCadastro, setNomeStatusCadastro] = useState("");
   const [statusSelecionado, setStatusSelecionado] = useState(null);
-  const [situacao, setSituacao] = useState("Ativo");
+
+  useEffect(() => {
+    carregarStatus();
+  }, []);
+
+  async function carregarStatus() {
+    try {
+      setLoading(true);
+      const data = await getStatus();
+      setStatus(data);
+    } catch (error) {
+      console.error("Erro ao buscar status", error);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   async function actionCreateStatus(nomeStatus) {
     try {
       setLoading(true);
-      const responseCreateStatus = await createStatus({ status: nomeStatus });
-      if (responseCreateStatus == 200) {
-        setLoading(false);
+      const responseCreateStatus = await createStatus(nomeStatus);
+      if (responseCreateStatus == 201) {
+        setNomeStatusCadastro("");
         setAbrirModalCadastro(false);
+        await carregarStatus();
         alert("Status criado com sucesso");
       }
     } catch (error) {
@@ -45,13 +58,14 @@ export default function AdminStatus() {
     }
   }
 
-  async function actionUpdateStatus(id, nomeStatus, situacao) {
+  async function actionUpdateStatus(id, nomeStatus) {
     try {
       setLoading(true);
-      const responseUpdateStatus = await updateStatus(id, nomeStatus, situacao);
+      const responseUpdateStatus = await updateStatus(id, nomeStatus);
       if (responseUpdateStatus == 200) {
-        setLoading(false);
         setAbrirModalEdicao(false);
+        setNomeStatus("");
+        await carregarStatus();
         alert("Status atualizado com sucesso");
       }
     } catch (error) {
@@ -64,8 +78,7 @@ export default function AdminStatus() {
 
   function abrirModalEdicaoComDados(item) {
     setStatusSelecionado(item);
-    setNomeStatus(item.label);
-    setSituacao(item.situacao);
+    setNomeStatus(item.statusSet);
     setAbrirModalEdicao(true);
   }
 
@@ -83,7 +96,6 @@ export default function AdminStatus() {
             <div className="admin-container-section-conteudo__content-titulo">
               <div className="admin-container-section-conteudo__content-titulo-opcoes">
                 <span>Nome do Status</span>
-                <span>Situação</span>
                 <span>Ações</span>
               </div>
               <div className="box-redirect">
@@ -97,15 +109,18 @@ export default function AdminStatus() {
               </div>
             </div>
             <ul className="admin-container-section-conteudo__content-listagem">
-              {optionsStatus.map((item) => (
-                <li className="admin-container-section-conteudo__content-listagem-item">
+              {status.map((item) => (
+                <li
+                  className="admin-container-section-conteudo__content-listagem-item"
+                  key={item.id}
+                >
                   <div className="box-texto">
-                    <h3>{item.label}</h3>
+                    <h3>{item.statusSet}</h3>
                   </div>
 
-                  <div className={`box-status ${item.situacao.toLowerCase()}`}>
+                  {/* <div className={`box-status ${item.situacao.toLowerCase()}`}>
                     <span>{item.situacao}</span>
-                  </div>
+                  </div> */}
 
                   <div className="box-acoes">
                     <Link
@@ -154,20 +169,18 @@ export default function AdminStatus() {
           onChange={(e) => setNomeStatus(e.target.value)}
         />
 
-        <select
+        {/* <select
           className="select-situacao"
           value={situacao}
           onChange={(e) => setSituacao(e.target.value)}
         >
           <option value="Ativo">Ativo</option>
           <option value="Inativo">Inativo</option>
-        </select>
+        </select> */}
 
         <button
           className="button-send"
-          onClick={() =>
-            actionUpdateStatus(statusSelecionado.id, nomeStatus, situacao)
-          }
+          onClick={() => actionUpdateStatus(statusSelecionado.id, nomeStatus)}
         >
           <span>Atualizar status</span>
           <LuCircleCheck />

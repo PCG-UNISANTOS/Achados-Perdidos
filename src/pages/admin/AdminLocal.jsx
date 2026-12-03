@@ -2,35 +2,51 @@ import { adminMenu } from "../../config/menu";
 import SideBar from "../../components/SideBar";
 import { LuCirclePlus, LuCircleCheck } from "react-icons/lu";
 import { FaRegEdit } from "react-icons/fa";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Loading from "../../components/Loading";
 import Modal from "../../components/Modal";
 import { Link } from "react-router-dom";
-import { createLocal } from "../../services/localService";
+import {
+  createLocal,
+  getLocais,
+  updateLocal,
+} from "../../services/localService";
 
 export default function AdminLocal() {
-  const locais = [
-    { id: 1, local: "Sala 201", situacao: "Ativo" },
-    { id: 2, local: "Laboratório 5", situacao: "Inativo" },
-    { id: 3, local: "Refeitório", situacao: "Ativo" },
-  ];
-
+  const [locais, setLocais] = useState([]);
   const [loading, setLoading] = useState(false);
   const [nomeLocal, setNomeLocal] = useState("");
   const [nomeLocalCadastro, setNomeLocalCadastro] = useState("");
   const [localSelecionado, setLocalSelecionado] = useState(null);
-  const [situacao, setSituacao] = useState("Ativo");
 
   const [abrirModalCadastro, setAbrirModalCadastro] = useState(false);
   const [abrirModalEdicao, setAbrirModalEdicao] = useState(false);
 
+  useEffect(() => {
+    carregarLocais();
+  }, []);
+
+  async function carregarLocais() {
+    try {
+      setLoading(true);
+      const data = await getLocais();
+      setLocais(data);
+    } catch (error) {
+      console.error("Erro ao buscar locais", error);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function actionCreateLocal(nomeLocal) {
     try {
       setLoading(true);
-      const responseCreateLocal = await createLocal({ local: nomeLocal });
-      if (responseCreateLocal == 200) {
-        setLoading(false);
+      const responseCreateLocal = await createLocal(nomeLocal);
+      console.log(responseCreateLocal);
+      if (responseCreateLocal == 201) {
+        setNomeLocalCadastro("");
         setAbrirModalCadastro(false);
+        await carregarLocais();
         alert("Local criado com sucesso");
       }
     } catch (error) {
@@ -41,13 +57,14 @@ export default function AdminLocal() {
     }
   }
 
-  async function actionUpdateLocal(id, nomeLocal, situacao) {
+  async function actionUpdateLocal(id, nomeLocal) {
     try {
       setLoading(true);
-      const responseUpdateLocal = await updateLocal(id, nomeLocal, situacao);
+      const responseUpdateLocal = await updateLocal(id, nomeLocal);
       if (responseUpdateLocal == 200) {
-        setLoading(false);
         setAbrirModalEdicao(false);
+        setNomeLocal("");
+        await carregarLocais();
         alert("Local atualizado com sucesso");
       }
     } catch (error) {
@@ -60,8 +77,7 @@ export default function AdminLocal() {
 
   function abrirModalEdicaoComDados(item) {
     setLocalSelecionado(item);
-    setNomeLocal(item.local);
-    setSituacao(item.situacao);
+    setNomeLocal(item.nome);
     setAbrirModalEdicao(true);
   }
 
@@ -79,7 +95,6 @@ export default function AdminLocal() {
             <div className="local-content-titulo">
               <div className="local-content-titulo-opcoes">
                 <span>Nome do Local</span>
-                <span>Situação</span>
                 <span>Ações</span>
               </div>
               <div className="box-redirect">
@@ -96,12 +111,12 @@ export default function AdminLocal() {
               {locais.map((item) => (
                 <li key={item.id} className="local-content-listagem-item">
                   <div className="box-texto">
-                    <h3>{item.local}</h3>
+                    <h3>{item.nome}</h3>
                   </div>
 
-                  <div className={`box-status ${item.situacao.toLowerCase()}`}>
+                  {/* <div className={`box-status ${item.situacao.toLowerCase()}`}>
                     <span>{item.situacao}</span>
-                  </div>
+                  </div> */}
 
                   <div className="box-acoes">
                     <Link
@@ -150,20 +165,18 @@ export default function AdminLocal() {
           onChange={(e) => setNomeLocal(e.target.value)}
         />
 
-        <select
+        {/* <select
           className="select-situacao"
           value={situacao}
           onChange={(e) => setSituacao(e.target.value)}
         >
           <option value="Ativo">Ativo</option>
           <option value="Inativo">Inativo</option>
-        </select>
+        </select> */}
 
         <button
           className="button-send"
-          onClick={() =>
-            actionUpdateLocal(localSelecionado.id, nomeLocal, situacao)
-          }
+          onClick={() => actionUpdateLocal(localSelecionado.id, nomeLocal)}
         >
           <span>Atualizar local</span>
           <LuCircleCheck />
