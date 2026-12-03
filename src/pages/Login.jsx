@@ -24,6 +24,7 @@ export default function Login() {
     try {
       setLoading(true);
       const response = await loginUser(data);
+      console.log(response);
       localStorage.setItem("token", response.token);
       localStorage.setItem("nomeUsuario", response.nome);
       localStorage.setItem("idUsuario", 12345);
