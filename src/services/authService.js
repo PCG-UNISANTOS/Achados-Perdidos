@@ -22,3 +22,9 @@ export async function registerUser(data) {
 
   return response.data;
 }
+
+export async function getUsuarios() {
+  const response = await api.get("/usuario");
+
+  return response.data;
+}

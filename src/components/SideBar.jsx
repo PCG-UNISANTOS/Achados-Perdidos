@@ -29,7 +29,7 @@ const SideBar = ({ items, perfil = "Requisitante" }) => {
   function onClickLogout() {
     localStorage.removeItem("token");
     localStorage.removeItem("nomeUsuario");
-    localStorage.removeItem("idUsuario");
+    localStorage.removeItem("idTipo");
     navigate("/login");
   }
 

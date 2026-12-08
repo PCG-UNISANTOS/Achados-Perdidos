@@ -19,6 +19,7 @@ import Usuarios from "./pages/admin/AdminUsuarios";
 
 import PrivateRoutes from "./routes/PrivateRoutes";
 import PublicRoutes from "./routes/PublicRoutes";
+import AdminRoutes from "./routes/AdminRoutes";
 
 function App() {
   return (
@@ -93,57 +94,63 @@ function App() {
           <Route
             path="/admin/listagem"
             element={
-              <PrivateRoutes>
+              <AdminRoutes>
                 <AdminListagem />
-              </PrivateRoutes>
+              </AdminRoutes>
             }
           />
+
           <Route
             path="/admin/solicitacoes"
             element={
-              <PrivateRoutes>
+              <AdminRoutes>
                 <AdminSolicitacoes />
-              </PrivateRoutes>
+              </AdminRoutes>
             }
           />
+
           <Route
             path="/admin/cadastro-item"
             element={
-              <PrivateRoutes>
+              <AdminRoutes>
                 <CadastroItem />
-              </PrivateRoutes>
+              </AdminRoutes>
             }
           />
+
           <Route
             path="/admin/local"
             element={
-              <PrivateRoutes>
+              <AdminRoutes>
                 <Local />
-              </PrivateRoutes>
+              </AdminRoutes>
             }
           />
+
           <Route
             path="/admin/status"
             element={
-              <PrivateRoutes>
+              <AdminRoutes>
                 <Status />
-              </PrivateRoutes>
+              </AdminRoutes>
             }
           />
+
           <Route
             path="/admin/categoria"
             element={
-              <PrivateRoutes>
+              <AdminRoutes>
                 <Categoria />
-              </PrivateRoutes>
+              </AdminRoutes>
             }
           />
+
           <Route
             path="/admin/usuarios"
             element={
-              <PrivateRoutes>
+              <AdminRoutes>
                 <Usuarios />
-              </PrivateRoutes>
+              </AdminRoutes>
             }
           />
         </Routes>

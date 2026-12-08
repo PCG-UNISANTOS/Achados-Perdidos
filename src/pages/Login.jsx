@@ -24,11 +24,14 @@ export default function Login() {
     try {
       setLoading(true);
       const response = await loginUser(data);
-      console.log(response);
       localStorage.setItem("token", response.token);
       localStorage.setItem("nomeUsuario", response.nome);
-      localStorage.setItem("idUsuario", 12345);
-      navigate("/listagem");
+      localStorage.setItem("idTipo", response.acessoId);
+      if (response.acessoId === 1) {
+        navigate("/admin/listagem");
+      } else {
+        navigate("/listagem");
+      }
     } catch (error) {
       console.error(error);
 

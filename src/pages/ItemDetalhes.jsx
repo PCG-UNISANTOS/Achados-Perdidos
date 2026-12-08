@@ -44,11 +44,10 @@ export default function ItemDetalhes() {
   }, [id]);
 
   const statusText = {
-    DISPONIVEL: "Disponível",
-    INDISPONÍVEL: "Indisponível",
-    DEVOLUÇÃO: "Em devolução",
-    REIVINDICADO: "Reivindicado",
-    EM_ANÁLISE: "Em análise",
+    Disponível: "Disponível",
+    Indisponível: "Indisponível",
+    "Em devolução": "Em devolução",
+    Reivindicado: "Reivindicado",
   };
 
   return (
@@ -115,7 +114,7 @@ export default function ItemDetalhes() {
               </div>
             </div>
 
-            {item?.statusNome === "DISPONIVEL" ? (
+            {item?.statusNome === "Disponível" ? (
               <Link
                 to={`/item/${id}/reivindicar/`}
                 className={`redirect-form ${item?.statusNome}`}

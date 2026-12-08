@@ -4,7 +4,7 @@ import SideBar from "../components/SideBar";
 import Filter from "../components/Filter";
 import { getItens } from "../services/itemService";
 import Loading from "../components/Loading";
-import { userMenu, adminMenu } from "../config/menu";
+import { userMenu } from "../config/menu";
 
 export default function Listagem() {
   const [itens, setItens] = useState([]);
@@ -26,6 +26,7 @@ export default function Listagem() {
       const data = await getItens();
       setItens(data);
       setItensFiltrados(data);
+      console.log(data);
     } catch (error) {
       console.error("Erro ao buscar itens:", error);
     } finally {

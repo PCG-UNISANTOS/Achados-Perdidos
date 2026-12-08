@@ -8,12 +8,13 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 //IMPORTACOES
 import { adminMenu } from "../../config/menu";
-import imgTeste from "../../Arquitetura/Imagens/item1.jpeg";
-import { itensMock } from "../../Arquitetura/JavaScript/mock";
 import { FaRegTrashCan } from "react-icons/fa6";
 import { FaRegEdit } from "react-icons/fa";
+import { LuCircleCheck } from "react-icons/lu";
 //API
-import { getItens, deleteItem } from "../../services/itemService";
+import { getItens, deleteItem, updateItem } from "../../services/itemService";
+import { getLocais } from "../../services/localService";
+import { getStatus } from "../../services/statusService";
 
 export default function AdminListagem() {
   const [itens, setItens] = useState([]);
@@ -24,16 +25,35 @@ export default function AdminListagem() {
   const [status, setStatus] = useState("");
 
   const [loading, setLoading] = useState(false);
-  const [abrirModalCadastro, setAbrirModalCadastro] = useState(false);
   const [abrirModalEdicao, setAbrirModalEdicao] = useState(false);
   const [abrirModalExclusao, setAbrirModalExclusao] = useState(false);
 
-  const [itemSelecionadoCadastro, setItemSelecionadoCadastro] = useState(null);
   const [itemSelecionado, setItemSelecionado] = useState(null);
+  const [itemSelecionadoEdicao, setItemSelecionadoEdicao] = useState(null);
+
+  const [locais, setLocais] = useState([]);
+  const [statusForm, setStatusForm] = useState([]);
+  const [localSelecionado, setLocalSelecionado] = useState("");
+  const [statusSelecionado, setStatusSelecionado] = useState("");
 
   useEffect(() => {
     carregarItens();
+    carregarValores();
   }, []);
+
+  async function carregarValores() {
+    try {
+      setLoading(true);
+      const dataLocais = await getLocais();
+      setLocais(dataLocais);
+      const dataStatus = await getStatus();
+      setStatusForm(dataStatus);
+    } catch (error) {
+      console.error("Erro ao buscar valores", error);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   async function carregarItens() {
     try {
@@ -65,6 +85,34 @@ export default function AdminListagem() {
     }
   }
 
+  async function actionUpdateItem() {
+    try {
+      setLoading(true);
+
+      const itemAtualizado = {
+        ...itemSelecionadoEdicao,
+        localId: Number(localSelecionado),
+        statusId: Number(statusSelecionado),
+      };
+
+      const responseUpdateItem = await updateItem(
+        itemAtualizado.id,
+        itemAtualizado,
+      );
+
+      if (responseUpdateItem === 200) {
+        setAbrirModalEdicao(false);
+        alert("Item atualizado com sucesso!");
+        carregarItens();
+      }
+    } catch (error) {
+      console.error(error);
+      alert("Erro ao atualizar item");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   useEffect(() => {
     let resultado = [...itens];
 
@@ -91,7 +139,9 @@ export default function AdminListagem() {
   }, [itens, busca, categoria, status]);
 
   function abrirModalEdicaoComDados(item) {
-    setItemSelecionado(item);
+    setItemSelecionadoEdicao(item);
+    setLocalSelecionado(String(item.localId));
+    setStatusSelecionado(String(item.statusId));
     setAbrirModalEdicao(true);
   }
 
@@ -130,10 +180,10 @@ export default function AdminListagem() {
 
             <ul className="list">
               {itensFiltrados.map((item) => (
-                <li className="list-item">
+                <li className="list-item" key={item.id}>
                   <div className="box-item">
                     <div className="box-item-img">
-                      <img src={item.imagem} alt={item.nome} />
+                      <img src={item.fotoCapaUrl} alt={item.nome} />
                     </div>
                     <h3>{item.nome}</h3>
                   </div>
@@ -143,7 +193,7 @@ export default function AdminListagem() {
                   </div>
 
                   <div className="box-local">
-                    <span>{item.local}</span>
+                    <span>{item.localNome}</span>
                   </div>
 
                   <div className="box-status">
@@ -172,6 +222,59 @@ export default function AdminListagem() {
       </section>
       <Modal abrir={abrirModalEdicao} fechar={() => setAbrirModalEdicao(false)}>
         <h1>Editar item</h1>
+        <input
+          type="text"
+          placeholder="Nome do Item"
+          className="input-nome"
+          value={itemSelecionadoEdicao?.nome || ""}
+          onChange={(e) =>
+            setItemSelecionadoEdicao({
+              ...itemSelecionadoEdicao,
+              nome: e.target.value,
+            })
+          }
+        />
+
+        <input
+          type="text"
+          placeholder="Descrição do Item"
+          className="input-nome"
+          value={itemSelecionadoEdicao?.descricao || ""}
+          onChange={(e) =>
+            setItemSelecionadoEdicao({
+              ...itemSelecionadoEdicao,
+              descricao: e.target.value,
+            })
+          }
+        />
+
+        <select
+          className="select-situacao"
+          value={localSelecionado}
+          onChange={(e) => setLocalSelecionado(e.target.value)}
+        >
+          {locais.map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.nome}
+            </option>
+          ))}
+        </select>
+
+        <select
+          className="select-situacao"
+          value={statusSelecionado}
+          onChange={(e) => setStatusSelecionado(e.target.value)}
+        >
+          {statusForm.map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.statusSet}
+            </option>
+          ))}
+        </select>
+        <button className="button-send" onClick={actionUpdateItem}>
+          <span>Atualizar item</span>
+          <LuCircleCheck />
+        </button>
       </Modal>
 
       <Modal
@@ -183,7 +286,7 @@ export default function AdminListagem() {
         <div className="box-item">
           <div className="box-item-img">
             <img
-              src={itemSelecionado?.imagem}
+              src={itemSelecionado?.fotoCapaUrl}
               alt={itemSelecionado?.nome}
             ></img>
           </div>
@@ -201,7 +304,7 @@ export default function AdminListagem() {
               </h4>
 
               <h4>
-                Local : <span>{itemSelecionado?.local}</span>
+                Local : <span>{itemSelecionado?.localNome}</span>
               </h4>
             </div>
           </div>

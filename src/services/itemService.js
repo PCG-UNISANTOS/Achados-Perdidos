@@ -19,30 +19,31 @@ export async function deleteItem(id) {
 }
 
 export async function createItem(item) {
-  const response = await api.post("/itens", {
-    nome: item.nome,
-    dataAchado: item.dataAchado,
-    localId: item.localId,
-    categoriaId: item.categoriaId,
-    statusId: item.statusId,
-    descricao: item.descricao,
-    infoAdd: item.infoAdd,
-    fotos: [item.fotos],
+  const formData = new FormData();
+  formData.append("nome", item.nome);
+  formData.append("dataAchado", `${item.dataEncontrado}T00:00:00`);
+  formData.append("localId", item.localId);
+  formData.append("categoriaId", item.categoriaId);
+  formData.append("statusId", item.statusId);
+  formData.append("descricao", item.descricao);
+  formData.append("infoAdd", item.informacoes);
+
+  item.imagens.forEach((foto) => {
+    formData.append("fotos", foto);
   });
+
+  const response = await api.post("/itens", formData);
 
   return response.status;
 }
 
-export async function registerUser(data) {
-  const response = await api.post("/usuario", {
-    nome: data.nome,
-    email: data.email,
-    senha: data.senha,
-    // remove mascara
-    cpf: data.cpf.replace(/\D/g, ""),
-    telefone: data.telefone.replace(/\D/g, ""),
-    acessoId: 2,
+export async function updateItem(id, item) {
+  const response = await api.put(`/itens/${id}`, {
+    nome: item.nome,
+    descricao: item.descricao,
+    localId: item.localId,
+    statusId: item.statusId,
   });
 
-  return response.data;
+  return response.status;
 }
